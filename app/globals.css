@@ -856,40 +856,50 @@ button {
   top: calc(100% + 6px);
   left: 50%;
   width: max-content;
-  min-width: 150px;
+  min-width: 210px;
   transform: translateX(-50%);
   overflow: hidden;
-  border: 3px solid #fe5154;
-  border-radius: 10px;
-  background: #ffffff;
-  box-shadow: 0 10px 24px rgba(31, 78, 120, 0.28);
-  padding: 5px;
+  border: 1px solid #ded5ce;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 14px 36px rgba(42, 34, 30, 0.22);
+  padding: 8px;
+  backdrop-filter: blur(12px);
 }
 
 .roster-options button {
   display: block;
   width: 100%;
-  min-height: 38px;
+  min-height: 44px;
+  position: relative;
   border: 0;
-  border-radius: 6px;
-  background: #ffffff;
+  border-radius: 10px;
+  background: transparent;
   color: #111111;
-  padding: 8px 12px;
+  padding: 9px 14px 9px 42px;
   text-align: left;
   cursor: pointer;
-  font-weight: 600;
+  font-size: 15px;
 }
 
 .roster-options button:hover,
 .roster-options button:focus-visible {
-  background: #edf4fb;
+  background: #f0f5f8;
   outline: 2px solid #1f4e78;
   outline-offset: -2px;
 }
 
 .roster-options button.selected {
-  background: #1f4e78;
-  color: #ffffff;
+  font-weight: 700;
+}
+
+.roster-options button.selected::before {
+  content: "✓";
+  position: absolute;
+  left: 15px;
+  color: #1f4e78;
+  font-size: 19px;
+  line-height: 1;
 }
 
 .is-weekend .roster-cell {
