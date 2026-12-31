@@ -846,6 +846,10 @@ button {
   width: 100%;
 }
 
+.roster-native {
+  display: none;
+}
+
 .roster-options {
   position: absolute;
   z-index: 30;
@@ -989,6 +993,14 @@ button {
     padding: 10px 1px;
     font-size: 12px;
     overflow: hidden;
+  }
+
+  .roster-native {
+    display: block;
+  }
+
+  .roster-custom {
+    display: none;
     text-overflow: ellipsis;
   }
 

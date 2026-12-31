@@ -639,9 +639,41 @@ export default function ScheduleView({
                         return (
                           <td key={employee.id}>
                             <div className="roster-select">
+                              <select
+                                className={`roster-cell roster-native${
+                                  value === ""
+                                    ? " off"
+                                    : value === "C"
+                                      ? " middle"
+                                      : value === "F"
+                                        ? " vacation"
+                                        : value === "P"
+                                          ? " patron"
+                                          : ""
+                                }`}
+                                value={value}
+                                title={specialLabel || time || "Folga"}
+                                aria-label={`${employee.name}, ${weekdayShort(
+                                  date,
+                                )} ${dayMonth(date)}`}
+                                onChange={(event) => {
+                                  const next = event.target.value;
+                                  for (const shift of CELL_SHIFTS) {
+                                    if (active.includes(shift) !== next.includes(shift)) {
+                                      onToggle(date, employee.id, shift);
+                                    }
+                                  }
+                                }}
+                              >
+                                {CELL_OPTIONS.map(([key, label]) => (
+                                  <option key={key} value={key}>
+                                    {label}
+                                  </option>
+                                ))}
+                              </select>
                               <button
                                 type="button"
-                                className={`roster-cell${
+                                className={`roster-cell roster-custom${
                                   value === ""
                                     ? " off"
                                     : value === "C"
