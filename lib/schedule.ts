@@ -80,6 +80,7 @@ export function employeeMinutes(
     if (assignment.employeeId !== employeeId || !days.has(assignment.date)) {
       continue;
     }
+    if (assignment.shift === "F" || assignment.shift === "P") continue;
     total += shiftMinutes(
       shiftTimeFor(state.settings, assignment.date, assignment.shift),
     );
@@ -99,6 +100,7 @@ export function rangeTotals(state: ScheduleState, dates: string[]) {
 
   for (const assignment of state.assignments) {
     if (!days.has(assignment.date)) continue;
+    if (assignment.shift === "F" || assignment.shift === "P") continue;
     assignments += 1;
     employeeIds.add(assignment.employeeId);
     minutes += shiftMinutes(

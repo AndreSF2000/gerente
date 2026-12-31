@@ -19,6 +19,8 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export const SHIFT_NAMES = ["Dia", "Noite"] as const;
 export const MIDDLE_NAME = "Intermédio";
+export const VACATION_NAME = "Férias";
+export const PATRON_NAME = "Patrão";
 
 /** Regras da casa: folgas por mês e domingos de folga por mês. */
 export const MAX_MONTH_DAYS_OFF = 7;

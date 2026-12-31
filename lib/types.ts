@@ -1,5 +1,5 @@
-/** A = dia, B = noite, C = intermédio. */
-export type ShiftKey = "A" | "B" | "C";
+/** A = dia, B = noite, C = intermédio, F = férias, P = patrão. */
+export type ShiftKey = "A" | "B" | "C" | "F" | "P";
 
 export type ShiftTime = {
   /** Hora de início no formato HH:MM. */

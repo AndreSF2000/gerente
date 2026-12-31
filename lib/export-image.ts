@@ -1,4 +1,9 @@
-import { MIDDLE_NAME, SHIFT_NAMES } from "./defaults";
+import {
+  MIDDLE_NAME,
+  PATRON_NAME,
+  SHIFT_NAMES,
+  VACATION_NAME,
+} from "./defaults";
 import {
   addDays,
   daysInMonth,
@@ -35,6 +40,8 @@ export const EXPORT_COLORS = {
   off: "#92d050",
   middle: "#ffe699",
   middleWeekend: "#ffd966",
+  vacation: "#FEEBA1",
+  patron: "#FE5154",
   ink: "#000000",
   paper: "#ffffff",
 } as const;
@@ -348,15 +355,30 @@ export function drawScheduleImage(
       const hasDay = assigned.has(`${date}|${employee.id}|A`);
       const hasNight = assigned.has(`${date}|${employee.id}|B`);
       const hasMiddle = assigned.has(`${date}|${employee.id}|C`);
+      const hasVacation = assigned.has(`${date}|${employee.id}|F`);
+      const hasPatron = assigned.has(`${date}|${employee.id}|P`);
       const names = [
         hasDay && SHIFT_NAMES[0],
         hasMiddle && MIDDLE_NAME,
         hasNight && SHIFT_NAMES[1],
+        hasVacation && VACATION_NAME,
+        hasPatron && PATRON_NAME,
       ].filter((name) => name !== false);
       const both = names.length > 1;
-      const label = names.length > 0 ? names.join("+") : "Folga";
+      const label =
+        hasVacation && !both
+          ? VACATION_NAME
+          : hasPatron && !both
+            ? PATRON_NAME
+            : names.length > 0
+              ? names.join("+")
+              : "Folga";
       const fill =
-        names.length === 0
+        hasVacation && !both
+          ? EXPORT_COLORS.vacation
+          : hasPatron && !both
+            ? EXPORT_COLORS.patron
+            : names.length === 0
           ? EXPORT_COLORS.off
           : hasMiddle && !both
             ? weekend
@@ -449,6 +471,8 @@ export function drawScheduleImage(
     { label: "Sexta e sábado", color: EXPORT_COLORS.weekend },
     { label: MIDDLE_NAME, color: EXPORT_COLORS.middle },
     { label: "Folga", color: EXPORT_COLORS.off },
+    { label: VACATION_NAME, color: EXPORT_COLORS.vacation },
+    { label: PATRON_NAME, color: EXPORT_COLORS.patron },
   ];
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";

@@ -841,6 +841,53 @@ button {
   -webkit-appearance: none;
 }
 
+.roster-select {
+  position: relative;
+  width: 100%;
+}
+
+.roster-options {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 50%;
+  width: max-content;
+  min-width: 150px;
+  transform: translateX(-50%);
+  overflow: hidden;
+  border: 3px solid #fe5154;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(31, 78, 120, 0.28);
+  padding: 5px;
+}
+
+.roster-options button {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  border: 0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #111111;
+  padding: 8px 12px;
+  text-align: left;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.roster-options button:hover,
+.roster-options button:focus-visible {
+  background: #edf4fb;
+  outline: 2px solid #1f4e78;
+  outline-offset: -2px;
+}
+
+.roster-options button.selected {
+  background: #1f4e78;
+  color: #ffffff;
+}
+
 .is-weekend .roster-cell {
   background: #8db4e2;
 }
@@ -851,6 +898,15 @@ button {
 
 .roster-cell.middle {
   background: #ffe699;
+}
+
+.roster-cell.vacation {
+  background: #feeba1;
+}
+
+.roster-cell.patron {
+  background: #fe5154;
+  color: #000;
 }
 
 .is-weekend .roster-cell.middle {

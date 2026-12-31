@@ -129,7 +129,7 @@ export function sanitizeState(input: unknown): ScheduleState | null {
     const employeeId = typeof entry.employeeId === "string" ? entry.employeeId : "";
     const shift = entry.shift as ShiftKey;
     if (!isRealDate(date) || !employeeIds.has(employeeId)) continue;
-    if (shift !== "A" && shift !== "B" && shift !== "C") continue;
+    if (shift !== "A" && shift !== "B" && shift !== "C" && shift !== "F" && shift !== "P") continue;
     const key = `${date}|${employeeId}|${shift}`;
     if (seen.has(key)) continue;
     seen.add(key);

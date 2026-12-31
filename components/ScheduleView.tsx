@@ -5,7 +5,9 @@ import {
   MAX_MONTH_DAYS_OFF,
   MAX_MONTH_SUNDAYS_OFF,
   MIDDLE_NAME,
+  PATRON_NAME,
   SHIFT_NAMES,
+  VACATION_NAME,
 } from "@/lib/defaults";
 import {
   addDays,
@@ -57,9 +59,11 @@ const CELL_OPTIONS = [
   ["C", MIDDLE_NAME],
   ["B", SHIFT_NAMES[1]],
   ["AB", `${SHIFT_NAMES[0]}+${SHIFT_NAMES[1]}`],
+  ["F", VACATION_NAME],
+  ["P", PATRON_NAME],
 ] as const;
 
-const CELL_SHIFTS: ShiftKey[] = ["A", "B", "C"];
+const CELL_SHIFTS: ShiftKey[] = ["A", "B", "C", "F", "P"];
 
 type Props = {
   state: ScheduleState;
@@ -84,6 +88,7 @@ export default function ScheduleView({
   const today = todayISO();
   const currentWeek = useMemo(() => days.includes(today), [days, today]);
   const [view, setView] = useState<"month" | "week">("month");
+  const [openCell, setOpenCell] = useState<string | null>(null);
   const [month, setMonth] = useState(() =>
     monthStart(initialDay ?? (currentWeek ? today : addDays(week, 3))),
   );
@@ -197,7 +202,7 @@ export default function ScheduleView({
   const coverage = useMemo(() => {
     const map = new Map<string, { A: number; B: number }>();
     for (const item of state.assignments) {
-      if (item.shift === "C") continue;
+      if (item.shift !== "A" && item.shift !== "B") continue;
       const entry = map.get(item.date) ?? { A: 0, B: 0 };
       entry[item.shift] += 1;
       map.set(item.date, entry);
@@ -213,7 +218,7 @@ export default function ScheduleView({
     for (const item of state.assignments) {
       const employee = byId.get(item.employeeId);
       if (employee && isPizzaiolo(employee)) continue;
-      if (item.shift === "C") continue;
+      if (item.shift !== "A" && item.shift !== "B") continue;
       const entry = map.get(item.date) ?? { A: 0, B: 0 };
       entry[item.shift] += 1;
       map.set(item.date, entry);
@@ -227,7 +232,7 @@ export default function ScheduleView({
     for (const item of state.assignments) {
       const employee = byId.get(item.employeeId);
       if (!employee || !isPizzaiolo(employee)) continue;
-      if (item.shift === "C") continue;
+      if (item.shift !== "A" && item.shift !== "B") continue;
       const entry = map.get(item.date) ?? { A: 0, B: 0 };
       entry[item.shift] += 1;
       map.set(item.date, entry);
@@ -617,39 +622,79 @@ export default function ScheduleView({
                           assigned.has(assignmentKey(date, employee.id, shift)),
                         );
                         const value = active.join("");
-                        const known = CELL_OPTIONS.some(([key]) => key === value);
                         const time = active
+                          .filter((shift) => shift !== "F" && shift !== "P")
                           .map((shift) =>
-                            shiftTimeLabel(shiftTimeFor(state.settings, date, shift)),
+                            shiftTimeLabel(
+                              shiftTimeFor(state.settings, date, shift),
+                            ),
                           )
                           .join(" e ");
+                        const specialLabel =
+                          active.includes("F")
+                            ? VACATION_NAME
+                            : active.includes("P")
+                              ? PATRON_NAME
+                              : "";
                         return (
                           <td key={employee.id}>
-                            <select
-                              className={`roster-cell${
-                                value === "" ? " off" : value === "C" ? " middle" : ""
-                              }`}
-                              value={value}
-                              title={time || "Folga"}
-                              aria-label={`${employee.name}, ${weekdayShort(
-                                date,
-                              )} ${dayMonth(date)}`}
-                              onChange={(event) => {
-                                const next = event.target.value;
-                                for (const shift of CELL_SHIFTS) {
-                                  if (active.includes(shift) !== next.includes(shift)) {
-                                    onToggle(date, employee.id, shift);
-                                  }
+                            <div className="roster-select">
+                              <button
+                                type="button"
+                                className={`roster-cell${
+                                  value === ""
+                                    ? " off"
+                                    : value === "C"
+                                      ? " middle"
+                                      : value === "F"
+                                        ? " vacation"
+                                        : value === "P"
+                                          ? " patron"
+                                          : ""
+                                }${openCell === `${date}|${employee.id}` ? " open" : ""}`}
+                                title={specialLabel || time || "Folga"}
+                                aria-label={`${employee.name}, ${weekdayShort(
+                                  date,
+                                )} ${dayMonth(date)}`}
+                                aria-haspopup="listbox"
+                                aria-expanded={openCell === `${date}|${employee.id}`}
+                                onClick={() =>
+                                  setOpenCell((current) =>
+                                    current === `${date}|${employee.id}`
+                                      ? null
+                                      : `${date}|${employee.id}`,
+                                  )
                                 }
-                              }}
-                            >
-                              {!known && <option value={value}>{value}</option>}
-                              {CELL_OPTIONS.map(([key, label]) => (
-                                <option key={key} value={key}>
-                                  {label}
-                                </option>
-                              ))}
-                            </select>
+                              >
+                                {CELL_OPTIONS.find(([key]) => key === value)?.[1] ?? value}
+                              </button>
+                              {openCell === `${date}|${employee.id}` && (
+                                <div className="roster-options" role="listbox">
+                                  {CELL_OPTIONS.map(([key, label]) => (
+                                    <button
+                                      type="button"
+                                      role="option"
+                                      aria-selected={value === key}
+                                      key={key}
+                                      className={value === key ? "selected" : ""}
+                                      onClick={() => {
+                                        for (const shift of CELL_SHIFTS) {
+                                          if (
+                                            active.includes(shift) !==
+                                            key.includes(shift)
+                                          ) {
+                                            onToggle(date, employee.id, shift);
+                                          }
+                                        }
+                                        setOpenCell(null);
+                                      }}
+                                    >
+                                      {label}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
                           </td>
                         );
                       })}
